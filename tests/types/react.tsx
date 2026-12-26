@@ -2,7 +2,7 @@ import { createRef, type ComponentProps } from 'react';
 import { MelliColorIcon, MellatIcon, type IconProps } from '../../packages/react';
 
 const ref = createRef<SVGSVGElement>();
-const props: IconProps = { width: 48, height: '2em', fill: 'currentColor', role: 'img', 'aria-label': 'Melli' };
+const props: IconProps = { size: '2em', title: 'Melli', idPrefix: 'bank', width: 48, height: '2em', fill: 'currentColor', role: 'img', 'aria-label': 'Melli' };
 const icon = <MelliColorIcon {...props} ref={ref} onClick={event => event.currentTarget.focus()} />;
 const callback = <MellatIcon ref={node => { if (node) node.setAttribute('data-ready', 'true'); }} />;
 const inferred: ComponentProps<typeof MellatIcon> = { ref, className: 'bank' };

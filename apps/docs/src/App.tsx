@@ -4,6 +4,7 @@ import { filterIcons, type ViewMode } from './search';
 import { PACKAGES, REPOSITORY_URL, usageExample, type Framework } from './site';
 import { IconCard, iconUrl } from './components/IconCard';
 import { useClipboard } from './useClipboard';
+import { Playground } from './components/Playground';
 import './App.css';
 
 const featured = ['Mellat', 'Saman', 'Pasargad', 'BluBank', 'Parsian', 'Zarrinpal', 'Saderat', 'Digipay', 'Tejarat'];
@@ -58,7 +59,7 @@ export default function App() {
       <section id="icons" className="library wrap" aria-labelledby="library-title">
         <div className="section-heading"><div><p className="eyebrow">THE COLLECTION</p>
           <h2 id="library-title">Find a familiar face.</h2></div>
-          <p>Choose a logo. Copy its import. Make it yours.</p></div>
+          <p>Copy an import or customize a logo in the playground.</p></div>
         <div className="library-toolbar">
           <div className="search-field"><label className="sr-only" htmlFor="icon-search">Search icons</label>
             <span aria-hidden="true">⌕</span><input id="icon-search" type="search" placeholder="Search banks, payments… / جستجو"
@@ -104,15 +105,16 @@ export default function App() {
 
       <section id="faq" className="faq wrap" aria-labelledby="faq-title"><p className="eyebrow">A FEW USEFUL DETAILS</p>
         <h2 id="faq-title">Before you ship.</h2>
-        <details><summary>How do I change an icon’s color?</summary><p>Use a monochrome export such as MellatIcon and pass fill="currentColor" to inherit your text color, or set a specific fill. Color exports keep their original palette. MaskanIcon is a white reverse logo for dark backgrounds; its white fill is preserved.</p></details>
+        <details><summary>How do I change an icon’s color?</summary><p>Use color on a monochrome component such as MellatIcon, or pass fill="currentColor" to inherit your text color, or set a specific fill. Color exports keep their original palette. MaskanIcon is a white reverse logo for dark backgrounds; its white fill is preserved.</p></details>
         <details><summary>Can I use this without React or Vue?</summary><p>Yes. The core package exports viewBox and content strings. Use them to render SVGs in Svelte, Angular, Web Components, or any other framework.</p></details>
-        <details><summary>Are all icons the same size?</summary><p>Every SVG preserves its viewBox and scales to the width and height you supply. Some detailed logos are larger downloads; import individual icons and avoid loading the entire library.</p></details>
-        <details><summary>What about accessibility and brand rights?</summary><p>Give meaningful logos a role="img" and an aria-label, or hide decorative icons with aria-hidden="true". The code is MIT licensed. Bank names and logos belong to their respective owners; this project is not affiliated with them.</p></details>
+        <details><summary>Are all icons the same size?</summary><p>Set size to control both dimensions in React and Vue. Explicit width and height take precedence. Unsized icons follow browser layout. Some detailed logos are larger downloads; import individual icons and avoid loading the entire library.</p></details>
+        <details><summary>What about accessibility and brand rights?</summary><p>React and Vue hide decorative icons by default. Give meaningful logos a title or aria-label for an accessible name. The code is MIT licensed. Bank names and logos belong to their respective owners; this project is not affiliated with them.</p></details>
         <details><summary>Missing a bank or payment provider?</summary><p>Contributions are welcome. <a href={`${REPOSITORY_URL}/issues/new?template=icon-request.yml`}>Request an icon</a> or add source SVGs and open a pull request. Please include both color and monochrome variants when available.</p></details>
       </section>
       <section className="contribute wrap"><div><p className="eyebrow">BUILT IN THE OPEN</p><h2>A useful little library.<br />Better with your contribution.</h2></div>
         <a className="primary-button" href={REPOSITORY_URL}>Explore the repository ↗</a></section>
     </main>
+    <Playground framework={framework} initialSize={size} />
     <footer className="footer wrap"><span>Iranian Banks Icons · MIT License</span><p lang="fa" dir="rtl">آیکون بانک‌ها و پرداخت‌یارهای ایرانی</p>
       <a href={`${import.meta.env.BASE_URL}sitemap.xml`}>Sitemap</a><a href="https://github.com/houtanrocky">By Houtan Rocky ↗</a></footer>
     <div className={`toast${message ? ' toast-visible' : ''}`} role="status" aria-label="Clipboard feedback" aria-live="polite" aria-atomic="true">{message}</div>

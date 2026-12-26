@@ -1,5 +1,5 @@
 import type { DefineComponent, SVGAttributes } from 'vue';
-export type IconProps = SVGAttributes & { [key: string]: unknown };
+export type IconProps = SVGAttributes & { size?: number | string; title?: string; idPrefix?: string; [key: string]: unknown };
 export declare const AsanPardakhtColorIcon: DefineComponent<IconProps>;
 export declare const AsanPardakhtIcon: DefineComponent<IconProps>;
 export declare const AyandehColorIcon: DefineComponent<IconProps>;

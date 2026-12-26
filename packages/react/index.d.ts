@@ -1,5 +1,5 @@
 import type { SVGProps, ForwardRefExoticComponent, PropsWithoutRef, RefAttributes } from 'react';
-export type IconProps = SVGProps<SVGSVGElement>;
+export type IconProps = SVGProps<SVGSVGElement> & { size?: number | string; title?: string; idPrefix?: string };
 export declare const AsanPardakhtColorIcon: ForwardRefExoticComponent<PropsWithoutRef<IconProps> & RefAttributes<SVGSVGElement>>;
 export declare const AsanPardakhtIcon: ForwardRefExoticComponent<PropsWithoutRef<IconProps> & RefAttributes<SVGSVGElement>>;
 export declare const AyandehColorIcon: ForwardRefExoticComponent<PropsWithoutRef<IconProps> & RefAttributes<SVGSVGElement>>;

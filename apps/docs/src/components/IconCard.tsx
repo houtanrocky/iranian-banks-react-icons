@@ -15,7 +15,7 @@ export const IconCard = memo(function IconCard({ entry, size, mode, framework, o
   const names = mode === 'mono' ? [entry.monoIcon!] : mode === 'color' || !entry.monoIcon
     ? [entry.colorIcon] : [entry.colorIcon, entry.monoIcon];
   const statement = `import { ${names.join(', ')} } from '${PACKAGES[framework]}';`;
-  return <button className="icon-card" onClick={() => void onCopy(statement)}
+  return <div className="icon-card"><button className="copy-import" onClick={() => void onCopy(statement)}
     aria-label={`Copy ${entry.displayName} ${framework} import`} title={statement}>
     <span className="icon-card-icons" style={{ minHeight: Math.max(size, 64) }}>
       {names.map(name => <img key={name} src={iconUrl(name)} width={size} height={size} className={name === 'MaskanIcon' ? 'reverse-logo' : undefined}
@@ -24,5 +24,7 @@ export const IconCard = memo(function IconCard({ entry, size, mode, framework, o
     <span className="icon-card-name">{entry.displayName}</span>
     <span className="icon-card-key">{names[0]}</span>
     <span className="card-action" aria-hidden="true">Copy import ↗</span>
-  </button>;
+  </button>
+    <a className="customize" href={`#icon/${names[0]}`} aria-label={`Customize ${entry.displayName}`}>Customize</a>
+  </div>;
 });

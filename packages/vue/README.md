@@ -37,10 +37,10 @@ import { MelliColorIcon, MellatIcon, ZarrinpalColorIcon } from '@iran-utils/iran
 
 <template>
   <!-- Full-color logo -->
-  <MelliColorIcon :width="48" :height="48" />
+  <MelliColorIcon :size="48" title="Bank Melli" />
 
   <!-- Monochrome — tintable via fill -->
-  <MellatIcon :width="48" :height="48" fill="#0066cc" />
+  <MellatIcon :size="48" color="#0066cc" />
 
   <!-- All SVG attributes are supported -->
   <ZarrinpalColorIcon
@@ -66,7 +66,7 @@ export default {
 </script>
 
 <template>
-  <PasargadColorIcon :width="48" :height="48" />
+  <PasargadColorIcon :size="48" />
 </template>
 ```
 
@@ -96,7 +96,7 @@ import { MelliColorIcon } from '@iran-utils/iranian-banks-vue-icons';
 </script>
 
 <template>
-  <MelliColorIcon :width="48" :height="48" fill="currentColor" />
+  <MelliColorIcon :size="48" fill="currentColor" />
 </template>
 ```
 
@@ -123,7 +123,7 @@ Each icon component uses `inheritAttrs: false` and spreads `$attrs` directly ont
 
 ## Icon Variants
 
-Every bank has two exports:
+Each provider has a color and a monochrome export except SnappPay, which is color-only.
 
 | Variant | Name pattern | Usage |
 |---|---|---|
@@ -136,8 +136,8 @@ import { SamanColorIcon, SamanIcon } from '@iran-utils/iranian-banks-vue-icons';
 </script>
 
 <template>
-  <SamanColorIcon :width="48" :height="48" />                    <!-- full color -->
-  <SamanIcon :width="48" :height="48" fill="currentColor" />     <!-- inherits text color -->
+  <SamanColorIcon :size="48" />                    <!-- full color -->
+  <SamanIcon :size="48" fill="currentColor" />     <!-- inherits text color -->
 </template>
 ```
 
@@ -145,10 +145,18 @@ import { SamanColorIcon, SamanIcon } from '@iran-utils/iranian-banks-vue-icons';
 
 ## Props
 
-Icons accept any attribute valid on an `<svg>` element:
+Use `size` for both dimensions. Explicit `width` and `height` override their respective axes. Omitting all three leaves sizing to the browser. A monochrome icon with `color` uses `fill="currentColor"` unless you supply `fill`. The white reverse `MaskanIcon` needs a dark background.
+
+Decorative icons default to `aria-hidden="true"`. A `title` creates an SVG title element. Supplying a title, `aria-label`, or `aria-labelledby` defaults the role to `img`. Explicit roles and ARIA attributes take precedence. For an icon button, label the button and keep its icon decorative.
+
+React 18+ and Vue 3.5+ scope gradient IDs with framework-generated IDs. For server rendering on older versions, pass a stable, unique `idPrefix` per instance (Vue also accepts `id-prefix`). Use unique prefixes across independent app roots too. Older client-only apps use a counter by default.
 
 | Prop | Type | Description |
 |---|---|---|
+| `size` | `number \| string` | Both dimensions, for example `32` or `"2em"` |
+| `color` | `string` | Monochrome tint |
+| `title` | `string` | Accessible SVG title |
+| `idPrefix` | `string` | Unique prefix for internal gradient IDs |
 | `width` | `number \| string` | Icon width |
 | `height` | `number \| string` | Icon height |
 | `fill` | `string` | Fill color — most useful on monochrome icons |

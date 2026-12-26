@@ -13,6 +13,11 @@ async function optimizeIcons() {
   const results = await Promise.all(files.map(async file => {
     const source = await fs.readFile(path.join(raw, file), 'utf8');
     let { data } = optimize(source, { ...config, path: file });
+    // Dense artwork benefits most from rounding. Keep the higher precision for small logos.
+    if (data.length > 15000) {
+      const compact = optimize(source, { ...config, path: file, floatPrecision: 3 });
+      if (compact.data.length < data.length) data = compact.data;
+    }
     if (!file.endsWith('-color.svg')) {
       // Black is the default SVG fill. Let the root fill prop inherit into mono paths.
       data = data.replace(/\sfill="(?:#000(?:000)?|black)"/gi, '');

@@ -19,15 +19,16 @@ const { pixels } = require('../scripts/audit-images');
 
 test('every React and Vue component server-renders its matching SVG data', async () => {
   for (const [name, data] of Object.entries(core)) {
-    const reactMarkup = renderToStaticMarkup(React.createElement(react[name], { width: 32, height: 48, 'aria-label': name }));
-    const vueMarkup = await renderToString(Vue.h(vue[name], { width: 32, height: 48, 'aria-label': name }));
+    const props = { width: 32, height: 48, 'aria-label': name, idPrefix: 'fixture' };
+    const reactMarkup = renderToStaticMarkup(React.createElement(react[name], props));
+    const vueMarkup = await renderToString(Vue.h(vue[name], props));
     for (const markup of [reactMarkup, vueMarkup]) {
       const svg = new JSDOM(markup, { contentType: 'image/svg+xml' }).window.document.documentElement;
       assert.equal(svg.getAttribute('viewBox'), data.viewBox, name);
       assert.equal(svg.getAttribute('width'), '32', name);
       assert.equal(svg.getAttribute('height'), '48', name);
       assert.equal(svg.getAttribute('aria-label'), name);
-      assert.equal(svg.innerHTML, new JSDOM(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">${data.content}</svg>`, {contentType:'image/svg+xml'}).window.document.documentElement.innerHTML, name);
+      assert.equal(svg.innerHTML.replaceAll('ifixture-', ''), new JSDOM(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">${data.content}</svg>`, {contentType:'image/svg+xml'}).window.document.documentElement.innerHTML, name);
     }
     assert.equal(react[name].displayName, name);
     assert.equal(vue[name].name, name);
@@ -99,6 +100,81 @@ test('black monochrome icons inherit fill while the white reverse Maskan logo is
     for (let i = 0; i < red.length; i += 3) if (red[i] > red[i + 1] + 30 && red[i] > red[i + 2] + 30) colored++;
     assert.ok(colored > 0, `${name} did not inherit a red fill`);
   }
+});
+
+test('both frameworks support sizing, accessible names and decorative defaults', async () => {
+  for (const render of [
+    props => renderToStaticMarkup(React.createElement(react.MellatIcon, props)),
+    props => renderToString(Vue.h(vue.MellatIcon, props)),
+  ]) {
+    const host = document.createElement('div');
+    host.innerHTML = await render({ size: '2em', width: 32, color: 'teal', title: 'A & B</title><script>' });
+    const svg = host.firstElementChild;
+    assert.equal(svg.getAttribute('width'), '32');
+    assert.equal(svg.getAttribute('height'), '2em');
+    assert.equal(svg.getAttribute('fill'), 'currentColor');
+    assert.equal(svg.getAttribute('color'), 'teal');
+    assert.equal(svg.getAttribute('role'), 'img');
+    assert.equal(svg.querySelector('title').textContent, 'A & B</title><script>');
+    assert.equal(svg.querySelector('script, [size]'), null);
+    assert.equal(svg.hasAttribute('size'), false);
+    assert.equal(svg.hasAttribute('aria-hidden'), false);
+    assert.match(await render({}), /aria-hidden="true"/);
+    assert.match(await render({ 'aria-labelledby': 'label' }), /role="img"/);
+    assert.doesNotMatch(await render({ tabIndex: 0 }), /aria-hidden="true"/);
+    const explicit = await render({ role: 'presentation', 'aria-hidden': 'false', color: 'red', fill: 'blue' });
+    assert.match(explicit, /role="presentation"/);
+    assert.match(explicit, /aria-hidden="false"/);
+    assert.match(explicit, /fill="blue"/);
+  }
+});
+
+test('repeated gradients resolve only within their own instance, including xlink references', async () => {
+  for (const name of Object.keys(core).filter(key => core[key].content.includes('id="'))) {
+    for (const markup of [
+      renderToStaticMarkup(React.createElement('div', null, React.createElement(react[name]), React.createElement(react[name]))),
+      await renderToString(Vue.h('div', [Vue.h(vue[name]), Vue.h(vue[name])])),
+    ]) {
+      const host = document.createElement('div');
+      host.innerHTML = markup;
+      const ids = [...host.querySelectorAll('[id]')].map(node => node.id);
+      assert.equal(new Set(ids).size, ids.length, name);
+      for (const svg of host.querySelectorAll('svg')) {
+        const refs = [...svg.innerHTML.matchAll(/(?:url\(#|href="#)([\w-]+)/g)];
+        assert.ok(refs.length);
+        for (const [, ref] of refs) assert.ok(svg.querySelector('#' + ref), ref);
+      }
+    }
+  }
+});
+
+test('gradient IDs survive hydration and reactive updates in React and Vue', async () => {
+  const host = document.createElement('div');
+  const ids = () => [...host.querySelectorAll('[id]')].map(node => node.id);
+  const reactTree = size => React.createElement('div', null,
+    React.createElement(react.SnappPayColorIcon, { size }), React.createElement(react.SnappPayColorIcon, { size }));
+  host.innerHTML = require('react-dom/server').renderToString(reactTree(32));
+  const serverIds = ids();
+  let root;
+  await React.act(() => { root = require('react-dom/client').hydrateRoot(host, reactTree(32)); });
+  await React.act(() => root.render(reactTree(64)));
+  assert.deepEqual(ids(), serverIds);
+  assert.equal(host.querySelector('svg').getAttribute('width'), '64');
+  await React.act(() => root.unmount());
+
+  const size = Vue.ref(32);
+  const app = () => Vue.createSSRApp({ render: () => Vue.h('div', [
+    Vue.h(vue.SnappPayColorIcon, { size: size.value }), Vue.h(vue.SnappPayColorIcon, { size: size.value }),
+  ]) });
+  host.innerHTML = await renderToString(app());
+  const vueIds = ids();
+  const client = app();
+  client.mount(host);
+  size.value = 64;
+  await Vue.nextTick();
+  assert.deepEqual(ids(), vueIds);
+  assert.equal(host.querySelector('svg').getAttribute('width'), '64');
+  client.unmount();
 });
 
 test.after(() => dom.window.close());
