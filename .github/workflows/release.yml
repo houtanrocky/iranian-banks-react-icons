@@ -54,6 +54,7 @@ jobs:
           RESUME_PUBLISH: ${{ inputs.resume_publish || false }}
         run: |
           git fetch origin main
+          git switch -C main HEAD
           mkdir -p .artifacts
           pnpm exec changeset status --output=.artifacts/release-plan.json
           node scripts/release-plan.js
