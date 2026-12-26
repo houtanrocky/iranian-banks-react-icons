@@ -4,13 +4,13 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { minify } = require('terser');
 const { ROOT, readIcons } = require('./icons');
-const { createReactIcon, createVueIcon } = require('./factories');
+const { svgProps, createReactIcon, createVueIcon } = require('./factories');
 
 function declarations(kind, icons) {
   const contracts = {
     core: ['export interface SvgIconData {\n  viewBox: string;\n  content: string;\n}', 'SvgIconData'],
-    react: ["import type { SVGProps, ForwardRefExoticComponent, PropsWithoutRef, RefAttributes } from 'react';\nexport type IconProps = SVGProps<SVGSVGElement>;", 'ForwardRefExoticComponent<PropsWithoutRef<IconProps> & RefAttributes<SVGSVGElement>>'],
-    vue: ["import type { DefineComponent, SVGAttributes } from 'vue';\nexport type IconProps = SVGAttributes & { [key: string]: unknown };", 'DefineComponent<IconProps>'],
+    react: ["import type { SVGProps, ForwardRefExoticComponent, PropsWithoutRef, RefAttributes } from 'react';\nexport type IconProps = SVGProps<SVGSVGElement> & { size?: number | string; title?: string; idPrefix?: string };", 'ForwardRefExoticComponent<PropsWithoutRef<IconProps> & RefAttributes<SVGSVGElement>>'],
+    vue: ["import type { DefineComponent, SVGAttributes } from 'vue';\nexport type IconProps = SVGAttributes & { size?: number | string; title?: string; idPrefix?: string; [key: string]: unknown };", 'DefineComponent<IconProps>'],
   };
   const [header, type] = contracts[kind];
   return header + '\n' + icons.map(({ name }) => `export declare const ${name}: ${type};`).join('\n') + '\n';
@@ -32,7 +32,7 @@ async function moduleSource(kind, format, icons) {
   const exports = icons.map(({ name }, i) =>
     `${esm ? 'export var ' : 'exports.'}${name} = /*#__PURE__*/${factory.name}(${esm ? `d${i}` : `core.${name}`}, '${name}');`
   ).join('\n');
-  const result = await minify([imports, factory.toString(), exports].join('\n'), {
+  const result = await minify([imports, 'var nextId = 0;', svgProps.toString(), factory.toString(), exports].join('\n'), {
     module: esm,
     // Preserve pure annotations so consumers can remove unused component factories.
     format: { preserve_annotations: true },

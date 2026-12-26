@@ -29,6 +29,8 @@ yarn add @iran-utils/iranian-banks-icons-core
 
 ## Data Format
 
+For repeated logos with gradients, render each SVG as a separate image or assign unique IDs and rewrite matching `url(#...)` and `href="#..."` references before inlining. The React and Vue packages do this automatically. Include `xmlns:xlink="http://www.w3.org/1999/xlink"` when serializing standalone SVGs that use XLink.
+
 Every export is a `SvgIconData` object:
 
 ```ts

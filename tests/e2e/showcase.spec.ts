@@ -1,6 +1,72 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import files from '../../packages/core/dist/manifest.json';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { h } from 'vue';
+import { renderToString } from '@vue/server-renderer';
+import * as react from '../../packages/react';
+import * as vue from '../../packages/vue';
+
+test('hidden copies leave visible gradient pixels unchanged', async ({ page }) => {
+  for (const name of ['EghtesadNovinColorIcon', 'KarafarinColorIcon', 'KeshavarziColorIcon',
+    'SepahMergedKosarColorIcon', 'SnappPayColorIcon'] as const) {
+    const props = { size: 96, title: name };
+    for (const markup of [
+      renderToStaticMarkup(createElement('div', null, createElement('div', { hidden: true },
+        createElement(react[name], props)), createElement(react[name], props))),
+      await renderToString(h('div', [h('div', { hidden: true }, [h(vue[name], props)]), h(vue[name], props)])),
+    ]) {
+      await page.setContent(markup);
+      const visible = page.getByRole('img', { name });
+      const before = await visible.screenshot();
+      await page.locator('[hidden]').evaluate(node => node.remove());
+      expect((await visible.screenshot()).equals(before), name).toBe(true);
+    }
+  }
+});
+
+test('playground links, previews, snippets, exports and keyboard dismissal', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async (value: string) => { document.body.dataset.copied = value; } },
+  }));
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Customize Bank Mellat' }).click();
+  const editor = page.getByRole('dialog');
+  await editor.getByText('فارسی').click();
+  await expect(editor).toHaveAttribute('dir', 'rtl');
+  await expect(editor.getByText('کپی کد')).toBeVisible();
+  await editor.getByText('English').click();
+  await editor.getByText('Use mono').click();
+  await expect(page).toHaveURL(/#icon\/MellatIcon$/);
+  await editor.getByRole('slider').fill('80');
+  await editor.locator('input[type=color]').fill('#485afe');
+  await editor.getByLabel('Dark preview').check();
+  await expect(editor.locator('.preview')).toHaveClass(/dark/);
+  await expect(editor.locator('img')).toHaveAttribute('width', '80');
+  await expect(editor.locator('pre')).toContainText('size={80} color="#485afe"');
+  await expect(editor.locator('small')).toContainText(/\d+ B gzip/);
+  const audit = await new AxeBuilder({ page }).include('.editor').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+  await editor.getByText('Vue', { exact: true }).click();
+  await editor.getByText('Copy code').click();
+  await expect(page.locator('body')).toHaveAttribute('data-copied', /:size="80"/);
+  await editor.getByLabel('Accessible name').uncheck();
+  await editor.getByText('Copy SVG').click();
+  await expect(page.locator('body')).toHaveAttribute('data-copied', /aria-hidden="true" fill="#485afe"/);
+  const downloaded = page.waitForEvent('download');
+  await editor.getByText('Download SVG').click();
+  expect((await downloaded).suggestedFilename()).toBe('MellatIcon.svg');
+  await editor.getByText('Core', { exact: true }).click();
+  await expect(editor.locator('pre')).toContainText('const { viewBox, content } = MellatIcon');
+  expect(await editor.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await editor.screenshot({ path: `.artifacts/editor-${test.info().project.name}.png` });
+  await page.keyboard.press('Escape');
+  await expect(editor).toHaveCount(0);
+  await page.goto('./#icon/SnappPayColorIcon');
+  await expect(editor.getByText('Use mono')).toHaveCount(0);
+  await expect(editor.locator('img')).toBeVisible();
+});
 
 test('every SVG asset is published under the project base path', async ({ request }) => {
   for (const file of Object.values(files)) {

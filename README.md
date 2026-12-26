@@ -34,14 +34,14 @@ import { MellatColorIcon, MellatIcon } from '@iran-utils/iranian-banks-react-ico
 export function PaymentMethod() {
   return (
     <div>
-      <MellatColorIcon width={48} height={48} role="img" aria-label="Bank Mellat" />
-      <MellatIcon width={48} height={48} fill="currentColor" aria-hidden="true" />
+      <MellatColorIcon size={48} title="Bank Mellat" />
+      <MellatIcon size={48} fill="currentColor" aria-hidden="true" />
     </div>
   );
 }
 ```
 
-Components accept `React.SVGProps<SVGSVGElement>` and forward refs to the SVG element. Set `width` and `height` explicitly; no default size is imposed. The artwork is fixed, so React `children` and `dangerouslySetInnerHTML` do not replace it.
+Components accept `React.SVGProps<SVGSVGElement>` and forward refs to the SVG element. The artwork is fixed, so React `children` and `dangerouslySetInnerHTML` do not replace it.
 
 ## Vue 3
 
@@ -51,8 +51,8 @@ import { MellatColorIcon, MellatIcon } from '@iran-utils/iranian-banks-vue-icons
 </script>
 
 <template>
-  <MellatColorIcon :width="48" :height="48" role="img" aria-label="Bank Mellat" />
-  <MellatIcon :width="48" :height="48" fill="#146c4a" aria-hidden="true" />
+  <MellatColorIcon :size="48" title="Bank Mellat" />
+  <MellatIcon :size="48" color="#146c4a" aria-hidden="true" />
 </template>
 ```
 
@@ -78,6 +78,10 @@ Core exports have the existing `{ viewBox: string, content: string }` contract. 
 
 | Attribute | Behavior |
 | --- | --- |
+| `size` | Both dimensions, e.g. `32` or `"2em"` |
+| `color` | Tint a monochrome icon |
+| `title` | Accessible SVG title |
+| `idPrefix` | Scope internal references to one instance |
 | `width`, `height` | Explicit dimensions such as `48`, `2em`, or `100%` |
 | `fill` | Tint monochrome exports such as `MellatIcon`; use `currentColor` to inherit text color |
 | `className` (React), `class` (Vue), `style` | Standard SVG styling |
@@ -85,11 +89,17 @@ Core exports have the existing `{ viewBox: string, content: string }` contract. 
 | `aria-hidden="true"` | Hide decorative logos from assistive technology |
 | `ref` (React), event handlers | Access the SVG node and handle interaction |
 
-Color exports preserve their artwork palette. Some monochrome artwork retains white cutouts. `MaskanIcon` is a white reverse logo intended for dark backgrounds; its white fill is preserved. IDs are prefixed per source file so different inline logos do not share gradients; repeated instances of the same icon share identical definition IDs. Avoid selecting internal IDs in CSS.
+Use `size` for both dimensions. Explicit `width` and `height` override their respective axes. Omitting all three leaves sizing to the browser. A monochrome icon with `color` uses `fill="currentColor"` unless you supply `fill`. The white reverse `MaskanIcon` needs a dark background.
+
+Decorative icons default to `aria-hidden="true"`. A `title` creates an SVG title element. Supplying a title, `aria-label`, or `aria-labelledby` defaults the role to `img`. Explicit roles and ARIA attributes take precedence. For an icon button, label the button and keep its icon decorative.
+
+React 18+ and Vue 3.5+ scope gradient IDs with framework-generated IDs. For server rendering on older versions, pass a stable, unique `idPrefix` per instance (Vue also accepts `id-prefix`). Use unique prefixes across independent app roots too. Older client-only apps use a counter by default.
+
+Color exports keep their brand palettes. Core exports are raw SVG data. For repeated core logos, use separate image elements or scope each definition and its references.
 
 ## Available icons
 
-Use the [searchable icon catalog](https://houtanrocky.github.io/iranian-banks-react-icons/#icons) to preview logos and copy imports for your framework. Every provider below exports `[Name]ColorIcon` and `[Name]Icon`, except SnappPay.
+Use the [searchable icon catalog](https://houtanrocky.github.io/iranian-banks-react-icons/#icons) to copy imports. Choose **Customize** to preview sizes, tint monochrome variants, switch backgrounds and copy React, Vue or Core examples. You can also download the transparent SVG or share a [direct playground link](https://houtanrocky.github.io/iranian-banks-react-icons/#icon/MellatIcon). Each gzip figure measures one minified esbuild ESM entry with the framework excluded. Every provider below exports `[Name]ColorIcon` and `[Name]Icon`, except SnappPay.
 
 | Group | Providers |
 | --- | --- |

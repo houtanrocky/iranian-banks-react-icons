@@ -52,7 +52,7 @@ test('the pinned preview CLI packs all three packages with matching core URLs an
       original.set(kind, await fs.readFile(path.join(target, 'package.json'), 'utf8'));
     }
     await fs.writeFile(path.join(temp, 'package.json'), JSON.stringify({ private: true, packageManager: 'pnpm@10.13.1' }));
-    await fs.writeFile(path.join(temp, 'pnpm-workspace.yaml'), "packages:\n  - 'packages/*'\n");
+    await fs.copyFile(path.join(ROOT, 'pnpm-workspace.yaml'), path.join(temp, 'pnpm-workspace.yaml'));
     const child = spawn(process.execPath, [path.join(ROOT, 'node_modules/pkg-pr-new/bin/cli.js'), 'publish',
       '--pnpm', '--previewVersion', '--no-compact', '--no-template', '--comment=off', '--json', 'previews.json',
       './packages/core', './packages/react', './packages/vue'], {
